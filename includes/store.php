@@ -40,6 +40,14 @@ function store_url(string $path = ''): string {
     return store_base() . ltrim($path, '/');
 }
 
+/** Download size of a 3D model in whole MB (the pre-gzipped copy visitors actually receive, when there is one). */
+function store_model_mb(string $relPath): int {
+    $file = dirname(__DIR__) . '/' . ltrim($relPath, '/');
+    if ($relPath === '' || !is_file($file)) return 0;
+    $bytes = is_file($file . '.gz') ? filesize($file . '.gz') : filesize($file);
+    return max(1, (int)round($bytes / 1048576));
+}
+
 function store_e($v): string {
     return htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
 }

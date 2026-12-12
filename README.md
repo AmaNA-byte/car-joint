@@ -49,6 +49,7 @@ Folders that hold code but no pages (`includes`, `config`, `cron`, `database`, `
 
 - Photos are WebP. 3D models use meshopt geometry compression and WebP textures, which cut the models from 474 MB to 139 MB with no visible change. Originals are kept outside the web root in `car_hub_private/originals/`.
 - `assets/js/model-viewer-setup.js` must load before model-viewer on any page that shows a 3D car, so it can decode the compressed models.
+- 3D models are also stored pre-gzipped (`.glb.gz`), and `.htaccess` sends that copy so the server never compresses them on the fly (slow on Render). Run `sh tools/precompress-models.sh` after adding or replacing a model.
 - `.htaccess` turns on gzip and browser caching. CSS and JS links end in `?v=N`: raise N after editing a file so visitors get the new version.
 
 ## AI usage

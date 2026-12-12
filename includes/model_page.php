@@ -42,7 +42,7 @@ $srSettings = showroom_model_settings($db, $modelId);
 $model3d    = ($colors && !$allPhotos && !empty($srSettings['glb_url'])) ? showroom_model_src($info['body_type'] ?? null, $srSettings) : '';
 $model3dMap = $model3d ? showroom_material_map($srSettings) : [];
 // File size, so phone users can decide whether to download the 3D model
-$model3dMb  = ($model3d && is_file(dirname(__DIR__) . '/' . $model3d)) ? max(1, (int)round(filesize(dirname(__DIR__) . '/' . $model3d) / 1048576)) : 0;
+$model3dMb  = $model3d ? store_model_mb($model3d) : 0;
 $model3dPhoto = store_model_photos($db)[$modelId] ?? null;
 
 // Which sections exist (for the bottom menu)

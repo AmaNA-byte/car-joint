@@ -26,7 +26,7 @@ Options -Indexes
 
 # Compress text files and 3D models on the way out (pictures and video are already compressed)
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml model/gltf-binary
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml
 </IfModule>
 
 # Let browsers keep static files. CSS/JS links carry ?v=N, so bumping N still forces a refresh.
@@ -53,3 +53,20 @@ Options -Indexes
 # Friendly "page not found" page. The path is from the web root, so set it once the site is hosted,
 # e.g. on its own domain:  ErrorDocument 404 /pages/404.php
 # ErrorDocument 404 /pages/404.php
+
+# 3D models: send the copy that was gzipped once in advance (model.glb.gz, made by tools/precompress-models.sh)
+# instead of compressing 10+ MB on every request, which is very slow on a small server.
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP:Accept-Encoding} gzip
+    RewriteCond %{REQUEST_FILENAME} \.glb$
+    RewriteCond %{REQUEST_FILENAME}.gz -f
+    RewriteRule ^(.+\.glb)$ $1.gz [E=no-gzip:1,L]
+</IfModule>
+<FilesMatch "\.glb\.gz$">
+    ForceType model/gltf-binary
+    <IfModule mod_headers.c>
+        Header set Content-Encoding gzip
+        Header append Vary Accept-Encoding
+        Header set Cache-Control "public, max-age=2592000"
+    </IfModule>
+</FilesMatch>
