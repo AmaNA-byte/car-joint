@@ -2,12 +2,9 @@
 # Secrets are NOT in the image: Render mounts the private .env as a secret file at /etc/secrets/.env.
 FROM php:8.2-apache
 
-# PHP extensions the site uses (mbstring, curl and openssl are already built in)
-RUN apt-get update \
- && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev \
- && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql intl gd zip opcache \
- && rm -rf /var/lib/apt/lists/*
+# PHP extensions the site needs: the database driver and the code cache. (mbstring, curl, openssl and
+# getimagesize() are built into the base image; intl/gd/zip are not used, so they are skipped to keep builds fast.)
+RUN docker-php-ext-install -j"$(nproc)" pdo_mysql opcache
 
 RUN a2enmod rewrite headers expires deflate remoteip
 
