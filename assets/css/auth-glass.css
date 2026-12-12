@@ -1,0 +1,102 @@
+/* =====================================================================
+   Car Joint — "glass" look for the account pages (log in, sign up,
+   password and verification pages). Loaded after auth.css.
+   The car video fills the screen; the form floats on a frosted glass card.
+   Remove the <link> to auth-glass.css in includes/auth_layout.php to undo.
+   ===================================================================== */
+
+body {
+    font-family: var(--font);
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    background: #0b0c0f;
+    --glass: rgba(255, 255, 255, 0.74);
+    --blur: saturate(180%) blur(28px);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Video behind the whole page */
+.auth-visual { position: fixed; inset: 0; z-index: 0; }
+.auth-visual::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.35) 100%); }
+.auth-main { grid-column: 2; position: relative; z-index: 1; background: transparent; }
+
+/* Left side: the pitch, in the same clean type as the shop */
+.auth-visual-inner { position: relative; z-index: 1; width: 53.5%; }
+.auth-pitch h2 { text-transform: none; font-weight: 700; letter-spacing: -0.035em; }
+.auth-pitch h2::after { display: none; }
+.auth-pitch h2 span { font-weight: 700; }
+.auth-pitch li .icon {
+    border-radius: 10px; background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* The form on frosted glass */
+.auth-card {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 28px;
+    padding: 2.25rem 2.25rem 2rem;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    animation: auth-in .8s var(--ease) both;
+}
+@keyframes auth-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } }
+.auth-card h1 { font-weight: 700; letter-spacing: -0.035em; }
+.auth-sub { color: #424245; }
+
+.input-wrap { border-radius: 14px; background: rgba(255, 255, 255, 0.85); border-color: rgba(0, 0, 0, 0.1); }
+.input-wrap:focus-within { background: #fff; }
+.auth-card .btn { border-radius: 999px; font-weight: 600; }
+.auth-card .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 10px 24px rgba(224, 16, 30, 0.3); }
+.auth-card select { border-radius: 14px; }
+.auth-card .alert { border-radius: 14px; }
+
+/* Small links over the video: glass pills */
+.auth-back, .auth-legal {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+}
+.auth-back { padding: 0.45rem 0.9rem; }
+.auth-back:hover { color: #fff; background: rgba(255, 255, 255, 0.24); }
+.auth-legal { align-self: center; padding: 0.35rem 0.9rem; color: rgba(255, 255, 255, 0.85); }
+.auth-legal a { color: rgba(255, 255, 255, 0.85); }
+.auth-legal a:hover { color: #fff; }
+
+/* Phones and small tablets: video still behind, glass card on top */
+@media (max-width: 960px) {
+    .auth { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .auth-visual { position: fixed; height: auto; min-height: 0; }
+    .auth-visual-inner { display: none; }
+    .auth-visual::after { background: rgba(0, 0, 0, 0.45); }
+    .auth-main { grid-column: 1; min-height: 100vh; padding: 1rem 14px 1.25rem; }
+    .auth-card { padding: 1.6rem 1.25rem 1.4rem; border-radius: 24px; margin: 1rem auto; }
+    .auth-brand-mobile { color: #1d1d1f; }
+    .auth-brand-mobile:hover { color: #1d1d1f; }
+}
+
+/* No glass support (old browsers): solid card */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .auth-card { background: #fff; }
+}
+
+/* Small grey text on the glass card: a touch darker so it reads well */
+.auth-card .divider, .auth-card .hint { color: #6e6e73; }
+.auth-card .divider::before, .auth-card .divider::after { background: rgba(0, 0, 0, 0.1); }
+
+/* Phones: show the logo in the card and the "Back to shop" pill above it */
+@media (max-width: 960px) {
+    .auth-top { display: flex; }
+    .auth-brand-mobile { display: inline-flex; margin-bottom: 1rem; font-weight: 700; }
+    .auth-brand-mobile .auth-brand-mark { width: 36px; height: 36px; }
+}
+
+/* Poppins (Dec 2026) */
+body { letter-spacing: 0; }
+h1, h2 { font-weight: 600; letter-spacing: -0.03em; }
+.btn, button { font-weight: 500; letter-spacing: 0; }
+label { font-weight: 500; }

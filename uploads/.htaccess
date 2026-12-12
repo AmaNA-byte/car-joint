@@ -1,0 +1,8 @@
+# Uploaded files are pictures, 3D models and PDFs only: never run them as code.
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php\d?|phtml|phar|pht|pl|py|cgi|sh|shtml|asp|aspx|jsp|htaccess)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

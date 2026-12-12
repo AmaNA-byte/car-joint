@@ -1,0 +1,5 @@
+# Never commit secrets or local leftovers
+.env
+*.pem
+.DS_Store
+zz_*

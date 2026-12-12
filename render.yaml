@@ -1,0 +1,12 @@
+# Render Blueprint: one free Docker web service running the whole Car Joint site.
+# After creating it, add two Secret Files in the Render dashboard (Environment → Secret Files):
+#   .env            the production settings (database, mail, Paystack)
+#   aiven-ca.pem    the database provider's CA certificate (then set DB_SSL_CA=/etc/secrets/aiven-ca.pem in .env)
+services:
+  - type: web
+    name: carjoint
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /pages/faq.php
+    autoDeploy: true

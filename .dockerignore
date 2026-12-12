@@ -1,0 +1,12 @@
+# Kept out of the Docker image
+.git
+.DS_Store
+**/.DS_Store
+zz_*
+Dockerfile
+.dockerignore
+render.yaml
+docker
+README.md
+REFERENCES.md
+tools

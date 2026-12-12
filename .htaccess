@@ -1,0 +1,55 @@
+# Car Joint: web server rules for the whole site.
+
+# No folder listings
+Options -Indexes
+
+# Never serve hidden files (.env, .git, .DS_Store…), notes, database dumps, logs or backups
+<FilesMatch "(^\.|\.(md|sql|env|log|sh|bak|old|orig|swp|ini|lock|ya?ml|pem)$|^composer\.(json|lock)$|^Dockerfile$)">
+    Require all denied
+</FilesMatch>
+
+# Always use HTTPS on the real site (local XAMPP stays on http://localhost)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# File types the browser needs to know about
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType model/gltf-binary .glb
+    AddType font/woff2 .woff2
+</IfModule>
+
+# Compress text files and 3D models on the way out (pictures and video are already compressed)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml model/gltf-binary
+</IfModule>
+
+# Let browsers keep static files. CSS/JS links carry ?v=N, so bumping N still forces a refresh.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType model/gltf-binary "access plus 30 days"
+    ExpiresByType video/mp4 "access plus 30 days"
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/javascript "access plus 30 days"
+</IfModule>
+
+# Old addresses keep working after the files were reorganised (Dec 2026)
+<IfModule mod_alias.c>
+    RedirectMatch 301 ^(.*)/additional/(.*)$ $1/pages/$2
+    RedirectMatch 301 ^(.*)/cart/order-sucess\.php$ $1/cart/order-success.php
+</IfModule>
+
+# Friendly "page not found" page. The path is from the web root, so set it once the site is hosted,
+# e.g. on its own domain:  ErrorDocument 404 /pages/404.php
+# ErrorDocument 404 /pages/404.php
