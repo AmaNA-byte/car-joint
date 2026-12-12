@@ -6,7 +6,6 @@ zz_*
 Dockerfile
 .dockerignore
 render.yaml
-docker
 README.md
 REFERENCES.md
 tools
