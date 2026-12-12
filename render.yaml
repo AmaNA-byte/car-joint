@@ -8,5 +8,5 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
-    healthCheckPath: /pages/faq.php
+    healthCheckPath: /health.php
     autoDeploy: true

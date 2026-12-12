@@ -70,3 +70,13 @@ This project was built with help from an AI coding assistant (Claude, by Anthrop
 - Researched and filled in the car specifications, logging every source in REFERENCES.md.
 
 I reviewed the AI's work by using the site and asking for changes until it worked the way I wanted.
+
+## Hosting
+
+- **Live site:** https://carjoint.onrender.com: a free Render web service built from the `Dockerfile` (pages, files and PHP in one service). Every `git push` to `main` redeploys it.
+- **Database:** Aiven for MySQL (free plan), connected over SSL. The live data lives there, not in the local XAMPP database.
+- **Secrets:** Render Secret Files `.env` and `aiven-ca.pem`. `docker/start.sh` copies them where PHP can read them at start-up.
+- **Health check:** `/health.php` returns `{"ok":true}` when the site and database are up.
+- **Free-tier sleep:** Render pauses the site after 15 minutes without visitors. To keep it awake, choose one:
+  - On this Mac: `sh tools/keep-awake.sh --install` pings the site every 10 minutes while the Mac is on. Stop it with `--uninstall`.
+  - Always on: create a free monitor on cron-job.org or UptimeRobot for `https://carjoint.onrender.com/health.php` every 10 minutes.
