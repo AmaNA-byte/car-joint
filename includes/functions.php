@@ -28,6 +28,12 @@ function generateToken($length = 32) {
 }
 
 function sendEmail($to, $subject, $message) {
+    // Render's free plan blocks outgoing SMTP, so on the live site email goes through
+    // Brevo's web API (plain HTTPS) whenever BREVO_API_KEY is set in .env.
+    if (env('BREVO_API_KEY', '') !== '') {
+        return sendEmailViaBrevo($to, $subject, $message);
+    }
+
     $mail = new PHPMailer(true);
     
     try {
@@ -64,6 +70,41 @@ function sendEmail($to, $subject, $message) {
         error_log("Email Error: {$mail->ErrorInfo}");
         return false;
     }
+}
+
+function sendEmailViaBrevo($to, $subject, $message) {
+    $payload = [
+        'sender'      => ['name' => MAIL_FROM_NAME, 'email' => MAIL_FROM_ADDRESS],
+        'to'          => [['email' => $to]],
+        'replyTo'     => ['email' => MAIL_USERNAME !== '' ? MAIL_USERNAME : MAIL_FROM_ADDRESS, 'name' => 'Car Joint Support'],
+        'subject'     => $subject,
+        'htmlContent' => $message,
+        'textContent' => strip_tags($message),
+    ];
+
+    $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode($payload),
+        CURLOPT_HTTPHEADER     => [
+            'accept: application/json',
+            'content-type: application/json',
+            'api-key: ' . env('BREVO_API_KEY'),
+        ],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+    ]);
+    $response = curl_exec($ch);
+    $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error    = curl_error($ch);
+    curl_close($ch);
+
+    if ($status >= 200 && $status < 300) {
+        return true;
+    }
+    // Brevo's error body says why (e.g. unverified sender) but never contains the API key
+    error_log('Email Error (Brevo): HTTP ' . $status . ' ' . ($error !== '' ? $error : substr((string)$response, 0, 300)));
+    return false;
 }
 
 function getVerificationEmailTemplate($name, $code) {
