@@ -273,13 +273,17 @@ $preselect = $drivable[0]['key'] ?? null;
 if (!empty($_GET['car']))   foreach ($drivable as $d) if ($d['car_id'] === (int)$_GET['car']) $preselect = $d['key'];
 if (!empty($_GET['model'])) foreach ($drivable as $d) if ($d['key'] === 'model-' . (int)$_GET['model']) $preselect = $d['key'];
 
-// Leaderboard: each player's best lap
+// Leaderboard: each player's best lap (earliest one if they matched their own best).
+// ROW_NUMBER instead of GROUP BY so MySQL 8's only_full_group_by mode (Aiven) accepts it.
 $leaders = $db->query("
     SELECT u.first_name, u.last_name, g.car_label, g.best_lap_ms, g.created_at
-    FROM game_scores g
-    JOIN (SELECT user_id, MIN(best_lap_ms) AS best FROM game_scores GROUP BY user_id) b ON b.user_id = g.user_id AND b.best = g.best_lap_ms
+    FROM (
+        SELECT user_id, car_label, best_lap_ms, created_at,
+               ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY best_lap_ms ASC, created_at ASC) AS rn
+        FROM game_scores
+    ) g
     JOIN users u ON u.user_id = g.user_id
-    GROUP BY g.user_id
+    WHERE g.rn = 1
     ORDER BY g.best_lap_ms ASC
     LIMIT 10
 ")->fetchAll(PDO::FETCH_ASSOC);
