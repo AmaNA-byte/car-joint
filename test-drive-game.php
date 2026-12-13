@@ -185,7 +185,7 @@ try {
     showroom_ensure_tables($db);
     foreach ($db->query("SELECT model_id, glb_url, material_map, credit_title, credit_author, credit_url, credit_license, credit_changes FROM showroom_models WHERE glb_url IS NOT NULL") as $r) {
         $model3d[(int)$r['model_id']] = [
-            'glb' => $r['glb_url'],
+            'glb' => store_model_url($r['glb_url']),
             'glbMb' => store_model_mb((string)$r['glb_url']),
             'matMap' => json_decode((string)$r['material_map'], true) ?: new stdClass(),
             'credit' => showroom_credit_html($r),

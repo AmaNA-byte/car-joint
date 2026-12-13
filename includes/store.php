@@ -40,6 +40,20 @@ function store_url(string $path = ''): string {
     return store_base() . ltrim($path, '/');
 }
 
+/**
+ * Address a visitor's browser downloads a 3D model from. Built-in models (assets/models/…) come from
+ * MODELS_BASE_URL when it is set in .env — a fast static host (CDN) — instead of this server.
+ * Uploaded or external models, and local development (setting empty), use the normal address.
+ */
+function store_model_url(?string $path): string {
+    $path = ltrim((string)$path, '/');
+    $base = rtrim((string)env('MODELS_BASE_URL', ''), '/');
+    if ($base !== '' && strpos($path, 'assets/models/') === 0) {
+        return $base . '/' . substr($path, strlen('assets/models/'));
+    }
+    return store_img_src($path);
+}
+
 /** Download size of a 3D model in whole MB (the pre-gzipped copy visitors actually receive, when there is one). */
 function store_model_mb(string $relPath): int {
     $file = dirname(__DIR__) . '/' . ltrim($relPath, '/');

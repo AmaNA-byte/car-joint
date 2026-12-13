@@ -10,3 +10,19 @@ services:
     region: frankfurt
     healthCheckPath: /health.php
     autoDeploy: true
+
+  # Free static site (Render's CDN, never sleeps) that serves only the 3D car models, so they download
+  # fast instead of coming from the small Docker server. The main site points at it with
+  # MODELS_BASE_URL=https://<this site's address> in .env (see store_model_url() in includes/store.php).
+  - type: web
+    name: carjoint-models
+    runtime: static
+    buildCommand: mkdir -p public && cp -R assets/models/. public/ && find public -name '*.gz' -delete
+    staticPublishPath: ./public
+    headers:
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=2592000

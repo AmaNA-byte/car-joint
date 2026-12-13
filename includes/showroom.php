@@ -165,8 +165,8 @@ function showroom_shape(?string $bodyType, array $settings = []): string {
 
 // URL of the 3D file: an uploaded model if there is one, otherwise the built-in shape
 function showroom_model_src(?string $bodyType, array $settings = []): string {
-    if (!empty($settings['glb_url'])) return store_img_src($settings['glb_url']);
-    return store_url(SHOWROOM_SHAPES[showroom_shape($bodyType, $settings)][1]);
+    if (!empty($settings['glb_url'])) return store_model_url($settings['glb_url']);
+    return store_model_url(SHOWROOM_SHAPES[showroom_shape($bodyType, $settings)][1]);
 }
 
 // Paint choices: the model's colours (set up in Brands & models), or a default set

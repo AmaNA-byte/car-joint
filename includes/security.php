@@ -104,7 +104,12 @@ if (!headers_sent()) {
     header('X-Frame-Options: SAMEORIGIN');                    // no embedding in other sites (clickjacking)
     header('Referrer-Policy: strict-origin-when-cross-origin');
     $csp = [];
-    foreach (CSP_SOURCES as $k => $v) $csp[] = $k . ' ' . ($k === 'script-src' ? "'nonce-" . csp_nonce() . "' " . $v : $v);
+    $sources = CSP_SOURCES;
+    // 3D models may come from a separate fast static host (MODELS_BASE_URL in .env, see store_model_url())
+    require_once __DIR__ . '/env.php';
+    $modelsOrigin = preg_match('#^https://[^/]+#', (string)env('MODELS_BASE_URL', ''), $m) ? $m[0] : '';
+    if ($modelsOrigin !== '') $sources['connect-src'] .= ' ' . $modelsOrigin;
+    foreach ($sources as $k => $v) $csp[] = $k . ' ' . ($k === 'script-src' ? "'nonce-" . csp_nonce() . "' " . $v : $v);
     header('Content-Security-Policy: ' . implode('; ', $csp));
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
     header('Cross-Origin-Opener-Policy: same-origin');
